@@ -7,7 +7,7 @@
 <meta name="description" content="Ramraje Bhosale - CEO of EstateMakers and RERA Academy, MahaRERA trainer. Save my contact or share your details.">
 <meta property="og:title" content="Ramraje Bhosale | EstateMakers & RERA Academy">
 <meta property="og:description" content="CEO, RERA Trainer. Tap to save my contact and share yours.">
-<meta property="og:image" content="logo.png">
+<meta property="og:image" content="https://estatemakersin-cryoto.github.io/business-card/photo.jpg">
 <link rel="icon" href="logo.svg">
 <style>
   :root { --navy:#0A0F1E; --navy2:#1a2340; --gold:#d4a84b; --text:#1f2937; --muted:#6b7280; }
@@ -15,7 +15,9 @@
   body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:#eef1f6; color:var(--text); min-height:100vh; display:flex; justify-content:center; }
   .card { width:100%; max-width:440px; background:#fff; min-height:100vh; box-shadow:0 0 40px rgba(0,0,0,.08); }
   .hero { background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%); color:#fff; padding:36px 24px 28px; text-align:center; }
-  .hero img { width:88px; height:88px; border-radius:20px; box-shadow:0 6px 20px rgba(0,0,0,.35); }
+  .avatar { position:relative; width:132px; height:132px; margin:0 auto; }
+  .avatar .photo { width:132px; height:132px; border-radius:50%; object-fit:cover; border:3px solid var(--gold); box-shadow:0 8px 24px rgba(0,0,0,.4); display:block; }
+  .avatar .badge { position:absolute; right:-2px; bottom:2px; width:40px; height:40px; border-radius:10px; border:2px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.4); }
   .hero h1 { font-size:26px; margin-top:16px; letter-spacing:.3px; }
   .hero .title { color:var(--gold); font-weight:600; margin-top:4px; }
   .hero .org { opacity:.85; font-size:14px; margin-top:6px; }
@@ -47,7 +49,10 @@
 <body>
 <main class="card">
   <section class="hero">
-    <img src="logo.svg" alt="EstateMakers logo">
+    <div class="avatar">
+      <img class="photo" src="photo.jpg" alt="Ramraje Bhosale" width="132" height="132">
+      <img class="badge" src="logo.svg" alt="EstateMakers">
+    </div>
     <h1>Ramraje Bhosale</h1>
     <div class="title">CEO · RERA Trainer</div>
     <div class="org">EstateMakers &nbsp;|&nbsp; RERA Academy</div>
