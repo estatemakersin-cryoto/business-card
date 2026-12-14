@@ -30,6 +30,8 @@
   .b { font:inherit; font-size:15px; font-weight:600; padding:13px 10px; border-radius:12px; border:1px solid rgba(255,255,255,.35); background:transparent; color:#fff; text-decoration:none; cursor:pointer; }
   .gold { grid-column:1 / -1; background:#d4a84b; border-color:#d4a84b; color:#0A0F1E; font-size:17px; }
   .full { grid-column:1 / -1; }
+  .install { background:#fff; color:#0A0F1E; border-color:#fff; }
+  .tip { margin-top:14px; font-size:13px; opacity:.8; }
   /* Edit event panel */
   .panel { position:fixed; inset:0; background:rgba(5,8,18,.85); display:flex; align-items:flex-end; justify-content:center; }
   .panel[hidden] { display:none; }
@@ -59,7 +61,9 @@
       <a id="waCard" class="b" href="#">Send on WhatsApp</a>
       <a id="openCard" class="b" href="./">Open my card</a>
       <button id="editBtn" class="b full">✏️ Edit event</button>
+      <button id="installBtn" class="b full install" hidden>📲 Install app on this phone</button>
     </div>
+    <p class="tip" id="iosTip" hidden>To install on iPhone: tap <b>Share</b> → <b>Add to Home Screen</b></p>
   </div>
 
   <div class="panel" id="panel" hidden>
@@ -170,6 +174,22 @@
   };
 
   render();
+
+  // Install as an app (hidden once installed / opened from the home-screen icon)
+  var installed = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  var installPrompt = null, installBtn = document.getElementById("installBtn");
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    installPrompt = e;
+    installBtn.hidden = false;
+  });
+  installBtn.onclick = function () {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    installPrompt.userChoice.then(function () { installPrompt = null; installBtn.hidden = true; });
+  };
+  window.addEventListener("appinstalled", function () { installBtn.hidden = true; });
+  if (!installed && /iphone|ipad|ipod/i.test(navigator.userAgent)) document.getElementById("iosTip").hidden = false;
 
   // Work offline after the first open
   if ("serviceWorker" in navigator) {
