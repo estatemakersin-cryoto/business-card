@@ -115,6 +115,20 @@
       <input id="fPhone" name="tel" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20">
       <label for="fCompany">Company</label>
       <input id="fCompany" name="organization" autocomplete="organization" maxlength="80">
+      <label for="fOccupation">Occupation</label>
+      <input id="fOccupation" name="job-title" autocomplete="organization-title" list="occList" maxlength="60" placeholder="e.g. Real estate agent">
+      <datalist id="occList">
+        <option value="Real estate agent / Channel partner">
+        <option value="Developer / Builder">
+        <option value="Investor">
+        <option value="Home buyer">
+        <option value="Business owner">
+        <option value="Salaried professional">
+        <option value="Banker / Loan advisor">
+        <option value="Student">
+      </datalist>
+      <label for="fLocation">Location</label>
+      <input id="fLocation" name="city" autocomplete="address-level2" maxlength="60" placeholder="e.g. Thane, Andheri, Pune">
       <label for="fEmail">Email</label>
       <input id="fEmail" name="email" type="email" inputmode="email" autocomplete="email" maxlength="100">
       <label for="fLooking">What are you looking for?</label>
@@ -251,6 +265,8 @@
 
     // Event + referral go at the start of the Message column
     var tags = [];
+    if (val("fOccupation")) tags.push("[Occupation: " + val("fOccupation") + "]");
+    if (val("fLocation")) tags.push("[Location: " + val("fLocation") + "]");
     if (eventLabel) tags.push("[Event: " + eventLabel + "]");
     if (REF) tags.push("[Referred by: " + REF + "]");
     var message = (tags.join(" ") + " " + val("fMsg")).trim();
