@@ -110,14 +110,16 @@
   // "Share your details" falls back to a pre-filled WhatsApp message.
   var FORM_URL = "https://forms.gle/uB8v9rNpG89tq9wy5";
   var WHATSAPP = "918850150878";
-  // Event you're attending - shown on the card and in the WhatsApp message.
-  // Change for the next event, or set to "" to hide.
-  var EVENT = "AISensy Meet";
-  var EVENT_DATE = "14 Dec 2026"; // shown next to the event name; "" to hide
   // ====================
 
+  // Event comes from the QR link (?e=name&d=date&l=location), set on the
+  // "Edit event" panel of the QR screen. No event in the link = no badge.
+  var qs = new URLSearchParams(location.search);
+  function param(k) { return (qs.get(k) || "").trim().slice(0, 60); }
+  var EVENT = param("e"), EVENT_DATE = param("d"), EVENT_LOC = param("l");
+
   var met = EVENT ? " at the " + EVENT + (EVENT_DATE ? " on " + EVENT_DATE : "") : "";
-  var eventLabel = EVENT + (EVENT_DATE ? " · " + EVENT_DATE : "");
+  var eventLabel = [EVENT, EVENT_DATE, EVENT_LOC].filter(Boolean).join(" · ");
   var intro = "Hi Ramraje, great to meet you" + met + "! Here are my details:\nName: \nCompany: \nLooking for: ";
   if (EVENT) {
     var tag = document.getElementById("eventTag");

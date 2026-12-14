@@ -21,7 +21,7 @@
   h1 { font-size:22px; }
   .t { color:#d4a84b; font-size:14px; font-weight:600; }
   .qr { background:#fff; border-radius:20px; padding:14px; margin:24px 0 16px; }
-  .qr img { width:100%; display:block; }
+  .qr img, .qr svg { width:100%; display:block; }
   .scan { font-size:18px; font-weight:600; }
   .sub { opacity:.75; font-size:14px; margin-top:6px; }
   .orgs { margin-top:20px; font-size:13px; opacity:.8; }
@@ -29,6 +29,18 @@
   .btns { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:24px; }
   .b { font:inherit; font-size:15px; font-weight:600; padding:13px 10px; border-radius:12px; border:1px solid rgba(255,255,255,.35); background:transparent; color:#fff; text-decoration:none; cursor:pointer; }
   .gold { grid-column:1 / -1; background:#d4a84b; border-color:#d4a84b; color:#0A0F1E; font-size:17px; }
+  .full { grid-column:1 / -1; }
+  /* Edit event panel */
+  .panel { position:fixed; inset:0; background:rgba(5,8,18,.85); display:flex; align-items:flex-end; justify-content:center; }
+  .panel[hidden] { display:none; }
+  .sheet { background:#fff; color:#0A0F1E; width:100%; max-width:440px; border-radius:20px 20px 0 0; padding:22px 20px 28px; text-align:left; }
+  .sheet h2 { font-size:19px; margin-bottom:14px; }
+  .sheet label { display:block; font-size:13px; font-weight:600; color:#4b5563; margin:12px 0 6px; }
+  .sheet input { width:100%; font:inherit; font-size:16px; padding:12px; border:1px solid #d1d5db; border-radius:10px; }
+  .row { display:flex; gap:10px; margin-top:20px; }
+  .row button { flex:1; font:inherit; font-size:16px; font-weight:600; padding:13px; border-radius:12px; border:1px solid #d1d5db; background:#fff; color:#0A0F1E; }
+  .row .save { background:#0A0F1E; color:#fff; border-color:#0A0F1E; }
+  .clear { margin-top:14px; background:none; border:0; color:#b91c1c; font:inherit; font-size:14px; text-decoration:underline; }
 </style>
 </head>
 <body>
@@ -37,7 +49,7 @@
       <img src="logo.svg" alt="EstateMakers">
       <div><h1>Ramraje Bhosale</h1><div class="t">CEO · RERA Trainer</div></div>
     </div>
-    <div class="qr"><img src="qr.svg" alt="QR code to my card"></div>
+    <div class="qr" id="qr"><img src="qr.svg" alt="QR code to my card"></div>
     <div class="scan">Scan with your phone camera</div>
     <div class="sub">Save my contact &amp; share yours</div>
     <div class="orgs">EstateMakers &nbsp;|&nbsp; RERA Academy</div>
@@ -45,32 +57,119 @@
     <div class="btns">
       <button id="shareCard" class="b gold">Share my card</button>
       <a id="waCard" class="b" href="#">Send on WhatsApp</a>
-      <a class="b" href="./">Open my card</a>
+      <a id="openCard" class="b" href="./">Open my card</a>
+      <button id="editBtn" class="b full">✏️ Edit event</button>
     </div>
   </div>
+
+  <div class="panel" id="panel" hidden>
+    <form class="sheet" id="eventForm">
+      <h2>Event details</h2>
+      <label for="evName">Event name</label>
+      <input id="evName" maxlength="60" placeholder="e.g. AISensy Meet" autocomplete="off">
+      <label for="evDate">Date</label>
+      <input id="evDate" type="date">
+      <label for="evLoc">Location (optional)</label>
+      <input id="evLoc" maxlength="60" placeholder="e.g. BKC, Mumbai" autocomplete="off">
+      <div class="row">
+        <button type="button" id="cancelBtn">Cancel</button>
+        <button type="submit" class="save">Save</button>
+      </div>
+      <button type="button" class="clear" id="clearBtn">Remove event from my card</button>
+    </form>
+  </div>
+
+<script src="qrcode.min.js"></script>
 <script>
-  // Share my card with someone who can't scan
   var CARD = "https://estatemakersin-cryoto.github.io/business-card/";
-  // Event you're attending - change for the next event, or set to "" to hide.
-  var EVENT = "AISensy Meet";
-  var EVENT_DATE = "14 Dec 2026"; // shown next to the event name; "" to hide
-  var met = EVENT ? " at the " + EVENT + (EVENT_DATE ? " on " + EVENT_DATE : "") : "";
-  var eventLabel = EVENT + (EVENT_DATE ? " · " + EVENT_DATE : "");
-  var MSG = "Hi, this is Ramraje Bhosale (CEO, EstateMakers & RERA Academy). Great to meet you" + met + "! Save my contact and share yours here: ";
-  if (EVENT) {
-    var tag = document.getElementById("eventTag");
-    tag.textContent = eventLabel;
-    tag.hidden = false;
+  var KEY = "cardEvent";
+  var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  // Event is saved on this phone only. First run starts with today's event.
+  function loadEvent() {
+    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s) return s; } catch (e) {}
+    return { name: "AISensy Meet", date: "2026-12-14", location: "" };
   }
-  var waShare = "https://wa.me/?text=" + encodeURIComponent(MSG + CARD);
-  document.getElementById("waCard").href = waShare;
-  document.getElementById("shareCard").addEventListener("click", function () {
-    if (navigator.share) {
-      navigator.share({ title: "Ramraje Bhosale", text: MSG, url: CARD }).catch(function () {});
-    } else {
-      location.href = waShare;
+  function saveEvent(ev) { localStorage.setItem(KEY, JSON.stringify(ev)); }
+
+  // "2026-12-14" -> "14 Dec 2026"
+  function niceDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    return m ? (+m[3]) + " " + MONTHS[+m[2] - 1] + " " + m[1] : "";
+  }
+
+  // The event travels inside the QR link, so whoever scans sees it on the card.
+  function cardUrl(ev) {
+    if (!ev.name) return CARD;
+    var p = new URLSearchParams();
+    p.set("e", ev.name);
+    if (ev.date) p.set("d", niceDate(ev.date));
+    if (ev.location) p.set("l", ev.location);
+    return CARD + "?" + p.toString();
+  }
+
+  function render() {
+    var ev = loadEvent();
+    var url = cardUrl(ev);
+    var d = niceDate(ev.date);
+
+    // QR
+    if (window.QRCode) {
+      QRCode.toString(url, { type: "svg", errorCorrectionLevel: "M", margin: 2, color: { dark: "#0A0F1E", light: "#FFFFFF" } }, function (err, svg) {
+        if (!err) document.getElementById("qr").innerHTML = svg;
+      });
     }
-  });
+
+    // Event badge
+    var tag = document.getElementById("eventTag");
+    if (ev.name) {
+      tag.textContent = [ev.name, d, ev.location].filter(Boolean).join(" · ");
+      tag.hidden = false;
+    } else {
+      tag.hidden = true;
+    }
+
+    // Share messages
+    var met = ev.name ? " at the " + ev.name + (d ? " on " + d : "") : "";
+    var msg = "Hi, this is Ramraje Bhosale (CEO, EstateMakers & RERA Academy). Great to meet you" + met + "! Save my contact and share yours here: ";
+    document.getElementById("waCard").href = "https://wa.me/?text=" + encodeURIComponent(msg + url);
+    document.getElementById("openCard").href = url.replace(CARD, "./");
+    document.getElementById("shareCard").onclick = function () {
+      if (navigator.share) {
+        navigator.share({ title: "Ramraje Bhosale", text: msg, url: url }).catch(function () {});
+      } else {
+        location.href = document.getElementById("waCard").href;
+      }
+    };
+  }
+
+  // Edit panel
+  var panel = document.getElementById("panel");
+  document.getElementById("editBtn").onclick = function () {
+    var ev = loadEvent();
+    document.getElementById("evName").value = ev.name || "";
+    document.getElementById("evDate").value = ev.date || "";
+    document.getElementById("evLoc").value = ev.location || "";
+    panel.hidden = false;
+  };
+  document.getElementById("cancelBtn").onclick = function () { panel.hidden = true; };
+  document.getElementById("eventForm").onsubmit = function (e) {
+    e.preventDefault();
+    saveEvent({
+      name: document.getElementById("evName").value.trim(),
+      date: document.getElementById("evDate").value,
+      location: document.getElementById("evLoc").value.trim()
+    });
+    panel.hidden = true;
+    render();
+  };
+  document.getElementById("clearBtn").onclick = function () {
+    saveEvent({ name: "", date: "", location: "" });
+    panel.hidden = true;
+    render();
+  };
+
+  render();
 
   // Work offline after the first open
   if ("serviceWorker" in navigator) {
