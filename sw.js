@@ -1,6 +1,6 @@
 // Keeps the QR screen working offline (venue Wi-Fi / no signal).
 // Shows the saved copy instantly, refreshes it in the background when online.
-var CACHE = "qr-card-v1";
+var CACHE = "qr-card-v2";
 var FILES = ["./qr-card.html", "./qr.svg", "./logo.svg", "./logo.png", "./manifest.webmanifest"];
 
 self.addEventListener("install", function (e) {
