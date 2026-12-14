@@ -48,6 +48,8 @@
   .big span { display:block; }
   .big small { color:var(--navy); opacity:.75; }
   .minor { text-align:center; font-size:14px; color:var(--muted); }
+  .gift { display:block; text-align:center; text-decoration:none; color:var(--navy); background:#fdf6e7; border:1px dashed var(--gold); border-radius:12px; padding:12px 14px; font-size:14px; line-height:1.45; }
+  .gift b { color:#8a6414; }
   .minor a { color:var(--muted); margin:0 6px; }
   .share { margin:0 20px 20px; border:2px solid var(--gold); border-radius:14px; padding:16px 12px 12px; scroll-margin-top:12px; }
   .share h2 { font-size:18px; color:var(--navy); text-align:center; }
@@ -80,6 +82,7 @@
       <span>·</span>
       <a href="#" id="shareOnly">Only share yours</a>
     </div>
+    <a href="#" class="gift" id="giftLine">🎁 Share your details &amp; get <b>your own digital business card like this - FREE</b></a>
     <div class="appbar">
       <button class="btn" id="installCard" hidden>📲 Add my card to your home screen</button>
       <button class="btn" id="passOn">↗ Share this card with someone</button>
@@ -89,7 +92,7 @@
 
   <section class="share" id="shareBox" hidden>
     <h2>✅ Contact saved. Now share yours</h2>
-    <p>Takes 20 seconds, so I can get back to you.</p>
+    <p>Takes 20 seconds. 🎁 You'll also get your own digital business card like this - FREE.</p>
     <iframe id="formFrame" title="Share your details" loading="lazy"></iframe>
     <a class="fallback" id="formNewTab" href="#" target="_blank" rel="noopener">Form not loading? Open it here</a>
   </section>
@@ -168,6 +171,7 @@
   // The tap itself downloads the contact (normal link); we reveal the form on the same page.
   document.getElementById("exchangeBtn").addEventListener("click", function () { showShare(true); });
   document.getElementById("shareOnly").addEventListener("click", function (e) { e.preventDefault(); showShare(false); });
+  document.getElementById("giftLine").addEventListener("click", function (e) { e.preventDefault(); showShare(false); });
 
   // ===== Keep my card as an app / pass it on =====
   // The details on this card are fixed - visitors can view, call, save and share, never edit.
