@@ -1,0 +1,14 @@
+{
+  "name": "Ramraje Bhosale - My QR Card",
+  "short_name": "My QR Card",
+  "start_url": "./qr-card.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0F1E",
+  "theme_color": "#0A0F1E",
+  "icons": [
+    { "src": "logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "logo.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
