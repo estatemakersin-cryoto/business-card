@@ -1,29 +1,35 @@
 // Keeps the QR screen working offline (venue Wi-Fi / no signal).
-// Shows the saved copy instantly, refreshes it in the background when online.
-var CACHE = "qr-card-v2";
+// Online: always fetch the latest version (bypassing the browser cache).
+// Offline: fall back to the last saved copy.
+var CACHE = "qr-card-v3";
 var FILES = ["./qr-card.html", "./qr.svg", "./logo.svg", "./logo.png", "./manifest.webmanifest"];
 
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return Promise.all(FILES.map(function (f) {
+      return fetch(new Request(f, { cache: "reload" })).then(function (res) { if (res.ok) return c.put(f, res); });
+    }));
+  }));
   self.skipWaiting();
 });
 
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
     return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
-  }));
-  self.clients.claim();
+  }).then(function () { return self.clients.claim(); }));
 });
 
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
-  e.respondWith(caches.open(CACHE).then(function (c) {
-    return c.match(e.request, { ignoreSearch: true }).then(function (cached) {
-      var fresh = fetch(e.request).then(function (res) {
-        if (res.ok) c.put(e.request, res.clone());
-        return res;
-      }).catch(function () { return cached; });
-      return cached || fresh;
-    });
-  }));
+  e.respondWith(
+    fetch(e.request, { cache: "no-cache" }).then(function (res) {
+      if (res.ok && new URL(e.request.url).origin === location.origin) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+      }
+      return res;
+    }).catch(function () {
+      return caches.match(e.request, { ignoreSearch: true });
+    })
+  );
 });
