@@ -42,6 +42,9 @@
   .row { display:flex; gap:10px; margin-top:20px; }
   .row button { flex:1; font:inherit; font-size:16px; font-weight:600; padding:13px; border-radius:12px; border:1px solid #d1d5db; background:#fff; color:#0A0F1E; }
   .row .save { background:#0A0F1E; color:#fff; border-color:#0A0F1E; }
+  .row .wa { background:#25D366; border-color:#25D366; color:#fff; }
+  .err { color:#b91c1c; font-size:13px; margin-top:6px; }
+  .sms { display:block; margin-top:14px; background:none; border:0; color:#0A0F1E; font:inherit; font-size:14px; text-decoration:underline; }
   .clear { margin-top:14px; background:none; border:0; color:#b91c1c; font:inherit; font-size:14px; text-decoration:underline; }
 </style>
 </head>
@@ -60,10 +63,25 @@
       <button id="shareCard" class="b gold">Share my card</button>
       <a id="waCard" class="b" href="#">Send on WhatsApp</a>
       <a id="openCard" class="b" href="./">Open my card</a>
+      <button id="sendNumBtn" class="b full">📱 Send to a number</button>
       <button id="editBtn" class="b full">✏️ Edit event</button>
       <button id="installBtn" class="b full install" hidden>📲 Install app on this phone</button>
     </div>
     <p class="tip" id="iosTip" hidden>To install on iPhone: tap <b>Share</b> → <b>Add to Home Screen</b></p>
+  </div>
+
+  <div class="panel" id="numPanel" hidden>
+    <form class="sheet" id="numForm">
+      <h2>Send my card to a number</h2>
+      <label for="numInput">Their mobile number</label>
+      <input id="numInput" type="tel" inputmode="tel" placeholder="98XXXXXXXX" autocomplete="off">
+      <p class="err" id="numErr" hidden>Enter a valid 10-digit mobile number</p>
+      <div class="row">
+        <button type="button" id="numCancel">Cancel</button>
+        <button type="submit" class="save wa">WhatsApp</button>
+      </div>
+      <button type="button" class="sms" id="smsBtn">Send by SMS instead</button>
+    </form>
   </div>
 
   <div class="panel" id="panel" hidden>
@@ -136,7 +154,8 @@
     // Share messages
     var met = ev.name ? " at the " + ev.name + (d ? " on " + d : "") : "";
     var msg = "Hi, this is Ramraje Bhosale (CEO, EstateMakers & RERA Academy). Great to meet you" + met + "! Save my contact and share yours here: ";
-    document.getElementById("waCard").href = "https://wa.me/?text=" + encodeURIComponent(msg + url);
+    currentText = msg + url;
+    document.getElementById("waCard").href = "https://wa.me/?text=" + encodeURIComponent(currentText);
     document.getElementById("openCard").href = url.replace(CARD, "./");
     document.getElementById("shareCard").onclick = function () {
       if (navigator.share) {
@@ -146,6 +165,42 @@
       }
     };
   }
+
+  // Send to a number (for people who can't scan)
+  var currentText = "";
+  var numPanel = document.getElementById("numPanel"), numInput = document.getElementById("numInput"), numErr = document.getElementById("numErr");
+  // 98XXXXXXXX / +91 98XXX XXXXX / 098XXXXXXXX -> 9198XXXXXXXX
+  function normNumber(raw) {
+    var d = (raw || "").replace(/\D/g, "");
+    if (d.length === 11 && d[0] === "0") d = d.slice(1);
+    if (d.length === 10) return /^[6-9]/.test(d) ? "91" + d : "";
+    if (d.length === 12 && d.indexOf("91") === 0) return /^[6-9]/.test(d[2]) ? d : "";
+    if (d.length >= 11 && d.length <= 15 && (raw || "").trim()[0] === "+") return d; // other country codes
+    return "";
+  }
+  function getNumber() {
+    var n = normNumber(numInput.value);
+    numErr.hidden = !!n;
+    if (!n) numInput.focus();
+    return n;
+  }
+  document.getElementById("sendNumBtn").onclick = function () {
+    numInput.value = ""; numErr.hidden = true; numPanel.hidden = false;
+    setTimeout(function () { numInput.focus(); }, 50);
+  };
+  document.getElementById("numCancel").onclick = function () { numPanel.hidden = true; };
+  document.getElementById("numForm").onsubmit = function (e) {
+    e.preventDefault();
+    var n = getNumber(); if (!n) return;
+    numPanel.hidden = true;
+    location.href = "https://wa.me/" + n + "?text=" + encodeURIComponent(currentText);
+  };
+  document.getElementById("smsBtn").onclick = function () {
+    var n = getNumber(); if (!n) return;
+    numPanel.hidden = true;
+    var sep = /iphone|ipad|ipod/i.test(navigator.userAgent) ? "&" : "?";
+    location.href = "sms:+" + n + sep + "body=" + encodeURIComponent(currentText);
+  };
 
   // Edit panel
   var panel = document.getElementById("panel");
