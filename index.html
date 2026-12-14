@@ -30,6 +30,16 @@
   .section { padding:4px 20px 8px; }
   .section h2 { font-size:13px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin:8px 0; }
   .about { padding:0 20px 20px; color:var(--muted); font-size:14px; line-height:1.55; }
+  .big { padding:16px; text-align:center; }
+  .big span { display:block; }
+  .big small { color:var(--navy); opacity:.75; }
+  .minor { text-align:center; font-size:14px; color:var(--muted); }
+  .minor a { color:var(--muted); margin:0 6px; }
+  .share { margin:0 20px 20px; border:2px solid var(--gold); border-radius:14px; padding:16px 12px 12px; scroll-margin-top:12px; }
+  .share h2 { font-size:18px; color:var(--navy); text-align:center; }
+  .share p { text-align:center; color:var(--muted); font-size:14px; margin:4px 0 12px; }
+  .share iframe { width:100%; height:1100px; border:0; }
+  .fallback { display:block; text-align:center; font-size:13px; color:var(--muted); margin-top:8px; }
   footer { text-align:center; font-size:12px; color:var(--muted); padding:20px; border-top:1px solid #f0f0f0; }
 </style>
 </head>
@@ -43,14 +53,22 @@
   </section>
 
   <section class="actions">
-    <a class="btn primary" href="ramraje-bhosale.vcf" download="Ramraje-Bhosale.vcf">
+    <a class="btn exchange big" id="exchangeBtn" href="ramraje-bhosale.vcf" download="Ramraje-Bhosale.vcf">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
-      Save my contact
+      <span>Save my contact &amp; share yours<small>One tap - let's exchange details</small></span>
     </a>
-    <a class="btn exchange" id="shareBtn" href="#" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10l5-5 5 5M12 5v12M5 19h14"/></svg>
-      Share your details with me
-    </a>
+    <div class="minor">
+      <a href="ramraje-bhosale.vcf" download="Ramraje-Bhosale.vcf">Only save contact</a>
+      <span>·</span>
+      <a href="#" id="shareOnly">Only share yours</a>
+    </div>
+  </section>
+
+  <section class="share" id="shareBox" hidden>
+    <h2>✅ Contact saved. Now share yours</h2>
+    <p>Takes 20 seconds, so I can get back to you.</p>
+    <iframe id="formFrame" title="Share your details" loading="lazy"></iframe>
+    <a class="fallback" id="formNewTab" href="#" target="_blank" rel="noopener">Form not loading? Open it here</a>
   </section>
 
   <section class="section">
@@ -95,7 +113,24 @@
   var intro = "Hi Ramraje, we just met. My details:\nName: \nCompany: \nPhone: \nLooking for: ";
   var waLink = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(intro);
   document.getElementById("waBtn").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent("Hi Ramraje, we just met.");
-  document.getElementById("shareBtn").href = FORM_URL || waLink;
+  // Embedded copy of the same Google Form (shown on the card after saving the contact)
+  var FORM_EMBED = "https://docs.google.com/forms/d/e/1FAIpQLSfl1drLTSPVF6ngvjBtviUobL3TUe6195wwkQ8gULfD26qQIQ/viewform?embedded=true";
+
+  var box = document.getElementById("shareBox");
+  document.getElementById("formNewTab").href = FORM_URL || waLink;
+
+  function showShare(savedContact) {
+    if (!FORM_URL) { window.open(waLink, "_blank"); return; }
+    var frame = document.getElementById("formFrame");
+    if (!frame.src) frame.src = FORM_EMBED;
+    box.querySelector("h2").textContent = savedContact ? "✅ Contact saved. Now share yours" : "Share your details with me";
+    box.hidden = false;
+    setTimeout(function () { box.scrollIntoView({ behavior: "smooth" }); }, 300);
+  }
+
+  // The tap itself downloads the contact (normal link); we reveal the form on the same page.
+  document.getElementById("exchangeBtn").addEventListener("click", function () { showShare(true); });
+  document.getElementById("shareOnly").addEventListener("click", function (e) { e.preventDefault(); showShare(false); });
 </script>
 </body>
 </html>
