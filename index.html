@@ -30,6 +30,7 @@
   .section { padding:4px 20px 8px; }
   .section h2 { font-size:13px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin:8px 0; }
   .about { padding:0 20px 20px; color:var(--muted); font-size:14px; line-height:1.55; }
+  .event { display:inline-block; margin-top:14px; padding:6px 14px; border-radius:999px; background:rgba(212,168,75,.18); border:1px solid rgba(212,168,75,.6); color:#f3d58f; font-size:13px; font-weight:600; }
   .big { padding:16px; text-align:center; }
   .big span { display:block; }
   .big small { color:var(--navy); opacity:.75; }
@@ -50,6 +51,7 @@
     <h1>Ramraje Bhosale</h1>
     <div class="title">CEO · RERA Trainer</div>
     <div class="org">EstateMakers &nbsp;|&nbsp; RERA Academy</div>
+    <div class="event" id="eventTag" hidden></div>
   </section>
 
   <section class="actions">
@@ -108,9 +110,18 @@
   // "Share your details" falls back to a pre-filled WhatsApp message.
   var FORM_URL = "https://forms.gle/uB8v9rNpG89tq9wy5";
   var WHATSAPP = "918850150878";
+  // Event you're attending - shown on the card and in the WhatsApp message.
+  // Change for the next event, or set to "" to hide.
+  var EVENT = "AISensy Meet";
   // ====================
 
-  var intro = "Hi Ramraje, great to meet you! Here are my details:\nName: \nCompany: \nLooking for: ";
+  var met = EVENT ? " at the " + EVENT : "";
+  var intro = "Hi Ramraje, great to meet you" + met + "! Here are my details:\nName: \nCompany: \nLooking for: ";
+  if (EVENT) {
+    var tag = document.getElementById("eventTag");
+    tag.textContent = "👋 Great meeting you at " + EVENT;
+    tag.hidden = false;
+  }
   var waLink = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(intro);
   // WhatsApp = exchange: their number arrives with the message, plus the details they fill in.
   document.getElementById("waBtn").href = waLink;
