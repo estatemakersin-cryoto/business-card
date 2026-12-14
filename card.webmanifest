@@ -1,0 +1,16 @@
+{
+  "id": "./?app=card",
+  "name": "Ramraje Bhosale - EstateMakers",
+  "short_name": "Ramraje Bhosale",
+  "description": "Ramraje Bhosale - CEO, EstateMakers & RERA Academy. Call, WhatsApp or share this card.",
+  "start_url": "./?app=card",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0F1E",
+  "theme_color": "#0A0F1E",
+  "icons": [
+    { "src": "photo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "photo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

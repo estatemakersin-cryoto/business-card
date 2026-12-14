@@ -1,8 +1,8 @@
 // Keeps the QR screen working offline (venue Wi-Fi / no signal).
 // Online: always fetch the latest version (bypassing the browser cache).
 // Offline: fall back to the last saved copy.
-var CACHE = "qr-card-v7";
-var FILES = ["./qr-card.html", "./qrcode.min.js", "./qr.svg", "./logo.svg", "./logo.png", "./icon-192.png", "./photo.jpg", "./manifest.webmanifest"];
+var CACHE = "qr-card-v8";
+var FILES = ["./", "./ramraje-bhosale.vcf", "./photo-192.png", "./photo-512.png", "./card.webmanifest", "./qr-card.html", "./qrcode.min.js", "./qr.svg", "./logo.svg", "./logo.png", "./icon-192.png", "./photo.jpg", "./manifest.webmanifest"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {

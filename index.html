@@ -9,6 +9,12 @@
 <meta property="og:description" content="CEO, RERA Trainer. Tap to save my contact and share yours.">
 <meta property="og:image" content="https://estatemakersin-cryoto.github.io/business-card/photo.jpg">
 <link rel="icon" href="logo.svg">
+<link rel="manifest" href="card.webmanifest">
+<link rel="apple-touch-icon" href="photo-192.png">
+<meta name="theme-color" content="#0A0F1E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ramraje Bhosale">
 <style>
   :root { --navy:#0A0F1E; --navy2:#1a2340; --gold:#d4a84b; --text:#1f2937; --muted:#6b7280; }
   * { box-sizing:border-box; margin:0; padding:0; }
@@ -32,7 +38,12 @@
   .section { padding:4px 20px 8px; }
   .section h2 { font-size:13px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin:8px 0; }
   .about { padding:0 20px 20px; color:var(--muted); font-size:14px; line-height:1.55; }
+  .event[hidden] { display:none !important; }
   .event { display:inline-block; margin-top:14px; padding:6px 14px; border-radius:999px; background:rgba(212,168,75,.18); border:1px solid rgba(212,168,75,.6); color:#f3d58f; font-size:13px; font-weight:600; }
+  .appbar { display:grid; gap:10px; margin-top:4px; }
+  .appbar .btn { justify-content:center; font-size:15px; width:100%; font-family:inherit; cursor:pointer; }
+  .appbar .btn[hidden] { display:none; }
+  .iostip { text-align:center; font-size:13px; color:var(--muted); }
   .big { padding:16px; text-align:center; }
   .big span { display:block; }
   .big small { color:var(--navy); opacity:.75; }
@@ -69,6 +80,11 @@
       <span>·</span>
       <a href="#" id="shareOnly">Only share yours</a>
     </div>
+    <div class="appbar">
+      <button class="btn" id="installCard" hidden>📲 Add my card to your home screen</button>
+      <button class="btn" id="passOn">↗ Share this card with someone</button>
+    </div>
+    <p class="iostip" id="iosCardTip" hidden>To keep my card as an app on iPhone: tap <b>Share</b> → <b>Add to Home Screen</b></p>
   </section>
 
   <section class="share" id="shareBox" hidden>
@@ -152,6 +168,35 @@
   // The tap itself downloads the contact (normal link); we reveal the form on the same page.
   document.getElementById("exchangeBtn").addEventListener("click", function () { showShare(true); });
   document.getElementById("shareOnly").addEventListener("click", function (e) { e.preventDefault(); showShare(false); });
+
+  // ===== Keep my card as an app / pass it on =====
+  // The details on this card are fixed - visitors can view, call, save and share, never edit.
+  var CARD_LINK = "https://estatemakersin-cryoto.github.io/business-card/";
+  var PASS_TEXT = "Sharing the digital card of Ramraje Bhosale - CEO, EstateMakers & RERA Academy, MahaRERA trainer. Save the contact here: ";
+  document.getElementById("passOn").addEventListener("click", function () {
+    if (navigator.share) {
+      navigator.share({ title: "Ramraje Bhosale", text: PASS_TEXT, url: CARD_LINK }).catch(function () {});
+    } else {
+      location.href = "https://wa.me/?text=" + encodeURIComponent(PASS_TEXT + CARD_LINK);
+    }
+  });
+
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  var cardPrompt = null, installCard = document.getElementById("installCard");
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    cardPrompt = e;
+    installCard.hidden = false;
+  });
+  installCard.addEventListener("click", function () {
+    if (!cardPrompt) return;
+    cardPrompt.prompt();
+    cardPrompt.userChoice.then(function () { cardPrompt = null; installCard.hidden = true; });
+  });
+  window.addEventListener("appinstalled", function () { installCard.hidden = true; });
+  if (!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent)) document.getElementById("iosCardTip").hidden = false;
+
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });
 </script>
 </body>
 </html>
