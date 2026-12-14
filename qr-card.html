@@ -53,11 +53,13 @@
   var CARD = "https://estatemakersin-cryoto.github.io/business-card/";
   // Event you're attending - change for the next event, or set to "" to hide.
   var EVENT = "AISensy Meet";
-  var met = EVENT ? " at the " + EVENT : "";
+  var EVENT_DATE = "14 Dec 2026"; // shown next to the event name; "" to hide
+  var met = EVENT ? " at the " + EVENT + (EVENT_DATE ? " on " + EVENT_DATE : "") : "";
+  var eventLabel = EVENT + (EVENT_DATE ? " · " + EVENT_DATE : "");
   var MSG = "Hi, this is Ramraje Bhosale (CEO, EstateMakers & RERA Academy). Great to meet you" + met + "! Save my contact and share yours here: ";
   if (EVENT) {
     var tag = document.getElementById("eventTag");
-    tag.textContent = EVENT;
+    tag.textContent = eventLabel;
     tag.hidden = false;
   }
   var waShare = "https://wa.me/?text=" + encodeURIComponent(MSG + CARD);

@@ -113,13 +113,15 @@
   // Event you're attending - shown on the card and in the WhatsApp message.
   // Change for the next event, or set to "" to hide.
   var EVENT = "AISensy Meet";
+  var EVENT_DATE = "14 Dec 2026"; // shown next to the event name; "" to hide
   // ====================
 
-  var met = EVENT ? " at the " + EVENT : "";
+  var met = EVENT ? " at the " + EVENT + (EVENT_DATE ? " on " + EVENT_DATE : "") : "";
+  var eventLabel = EVENT + (EVENT_DATE ? " · " + EVENT_DATE : "");
   var intro = "Hi Ramraje, great to meet you" + met + "! Here are my details:\nName: \nCompany: \nLooking for: ";
   if (EVENT) {
     var tag = document.getElementById("eventTag");
-    tag.textContent = "👋 Great meeting you at " + EVENT;
+    tag.textContent = "👋 Great meeting you at " + eventLabel;
     tag.hidden = false;
   }
   var waLink = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(intro);
