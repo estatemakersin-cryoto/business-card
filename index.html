@@ -54,7 +54,20 @@
   .share { margin:0 20px 20px; border:2px solid var(--gold); border-radius:14px; padding:16px 12px 12px; scroll-margin-top:12px; }
   .share h2 { font-size:18px; color:var(--navy); text-align:center; }
   .share p { text-align:center; color:var(--muted); font-size:14px; margin:4px 0 12px; }
-  .share iframe { width:100%; height:1900px; border:0; }
+  .dform label { display:block; font-size:13px; font-weight:600; color:#4b5563; margin:12px 0 6px; }
+  .dform input, .dform select, .dform textarea { width:100%; font:inherit; font-size:16px; padding:12px; border:1px solid #d1d5db; border-radius:10px; background:#fff; color:var(--text); }
+  .dform input:focus, .dform select:focus, .dform textarea:focus { outline:2px solid var(--gold); border-color:var(--gold); }
+  .pick { width:100%; font:inherit; font-size:15px; font-weight:600; padding:12px; border-radius:10px; border:1px dashed var(--navy); background:#f5f7fb; color:var(--navy); cursor:pointer; }
+  .pick[hidden] { display:none; }
+  .fsubmit { width:100%; margin-top:16px; font-family:inherit; cursor:pointer; }
+  .fsubmit[disabled] { opacity:.6; }
+  .ferr { color:#b91c1c; font-size:14px; margin-top:10px; text-align:left; }
+  .done { text-align:center; padding:8px 4px; }
+  .done h3 { font-size:18px; color:var(--navy); }
+  .done p { margin:8px 0 14px; }
+  .done .btn { justify-content:center; width:100%; font-family:inherit; cursor:pointer; }
+  .referred { display:inline-block; margin-top:10px; font-size:13px; opacity:.85; }
+  .referred[hidden] { display:none; }
   .fallback { display:block; text-align:center; font-size:13px; color:var(--muted); margin-top:8px; }
   footer { text-align:center; font-size:12px; color:var(--muted); padding:20px; border-top:1px solid #f0f0f0; }
 </style>
@@ -70,6 +83,7 @@
     <div class="title">CEO · RERA Trainer</div>
     <div class="org">EstateMakers &nbsp;|&nbsp; RERA Academy</div>
     <div class="event" id="eventTag" hidden></div>
+    <div><span class="referred" id="refTag" hidden></span></div>
   </section>
 
   <section class="actions">
@@ -93,8 +107,38 @@
   <section class="share" id="shareBox" hidden>
     <h2>✅ Contact saved. Now share yours</h2>
     <p>Takes 20 seconds. 🎁 You'll also get your own digital business card like this - FREE.</p>
-    <iframe id="formFrame" title="Share your details" loading="lazy"></iframe>
-    <a class="fallback" id="formNewTab" href="#" target="_blank" rel="noopener">Form not loading? Open it here</a>
+    <form id="detailsForm" class="dform" autocomplete="on" novalidate>
+      <button type="button" class="pick" id="pickContact" hidden>👤 Fill from my contacts</button>
+      <label for="fName">Name *</label>
+      <input id="fName" name="name" autocomplete="name" required maxlength="80">
+      <label for="fPhone">Phone / WhatsApp *</label>
+      <input id="fPhone" name="tel" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20">
+      <label for="fCompany">Company</label>
+      <input id="fCompany" name="organization" autocomplete="organization" maxlength="80">
+      <label for="fEmail">Email</label>
+      <input id="fEmail" name="email" type="email" inputmode="email" autocomplete="email" maxlength="100">
+      <label for="fLooking">What are you looking for?</label>
+      <select id="fLooking">
+        <option value="">Choose (optional)</option>
+        <option>Buy property</option>
+        <option>Sell property</option>
+        <option>Rent</option>
+        <option>EstateMakers CRM for my business</option>
+        <option>MahaRERA agent training (RERA Academy)</option>
+        <option>Partnership / collaboration</option>
+        <option>Other</option>
+      </select>
+      <label for="fMsg">Message</label>
+      <textarea id="fMsg" rows="3" maxlength="500"></textarea>
+      <p class="ferr" id="fErr" hidden></p>
+      <button type="submit" class="btn primary fsubmit" id="fSubmit">Send my details</button>
+    </form>
+    <div class="done" id="fDone" hidden>
+      <h3>🎉 Thanks <span id="doneName"></span>! Your details are with me.</h3>
+      <p>I'll be in touch soon - and you'll get your own FREE digital business card.</p>
+      <button class="btn exchange" id="donePass">↗ Share this card with friends</button>
+    </div>
+    <a class="fallback" id="formNewTab" href="#" target="_blank" rel="noopener">Having trouble? Open the form here</a>
   </section>
 
   <section class="section">
@@ -153,20 +197,91 @@
   var waLink = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(intro);
   // WhatsApp = exchange: their number arrives with the message, plus the details they fill in.
   document.getElementById("waBtn").href = waLink;
-  // Embedded copy of the same Google Form (shown on the card after saving the contact)
-  var FORM_EMBED = "https://docs.google.com/forms/d/e/1FAIpQLSfl1drLTSPVF6ngvjBtviUobL3TUe6195wwkQ8gULfD26qQIQ/viewform?embedded=true";
+  // ===== Referral chain =====
+  // ?ref=<name> = who shared this card with the visitor. Whoever submits the
+  // form becomes the "ref" on the links THEY share, so A -> B -> C is traceable.
+  var REF = param("ref").slice(0, 40);
+  if (REF) {
+    var rt = document.getElementById("refTag");
+    rt.textContent = "Shared with you by " + REF;
+    rt.hidden = false;
+  }
+  var ME_KEY = "cardMe";
+  function myName() { try { return (JSON.parse(localStorage.getItem(ME_KEY)) || {}).name || ""; } catch (e) { return ""; } }
+
+  // ===== Details form -> Raj's Google Form / Sheet (same responses sheet) =====
+  var FORM_POST = "https://docs.google.com/forms/d/e/1FAIpQLSfl1drLTSPVF6ngvjBtviUobL3TUe6195wwkQ8gULfD26qQIQ/formResponse";
+  var F = { name: "entry.133264506", phone: "entry.2134733386", company: "entry.1002677163",
+            email: "entry.2073680052", looking: "entry.473375045", message: "entry.1277166599" };
 
   var box = document.getElementById("shareBox");
   document.getElementById("formNewTab").href = FORM_URL || waLink;
 
   function showShare(savedContact) {
-    if (!FORM_URL) { window.open(waLink, "_blank"); return; }
-    var frame = document.getElementById("formFrame");
-    if (!frame.src) frame.src = FORM_EMBED;
     box.querySelector("h2").textContent = savedContact ? "✅ Contact saved. Now share yours" : "Share your details with me";
     box.hidden = false;
     setTimeout(function () { box.scrollIntoView({ behavior: "smooth" }); }, 300);
   }
+
+  // Android Chrome: pick your own contact card to fill the form in one go
+  var pickBtn = document.getElementById("pickContact");
+  if ("contacts" in navigator && "ContactsManager" in window) {
+    pickBtn.hidden = false;
+    pickBtn.onclick = function () {
+      navigator.contacts.select(["name", "tel", "email"], { multiple: false }).then(function (list) {
+        var c = list && list[0]; if (!c) return;
+        if (c.name && c.name[0]) document.getElementById("fName").value = c.name[0];
+        if (c.tel && c.tel[0]) document.getElementById("fPhone").value = c.tel[0];
+        if (c.email && c.email[0]) document.getElementById("fEmail").value = c.email[0];
+      }).catch(function () {});
+    };
+  }
+
+  function val(id) { return document.getElementById(id).value.trim(); }
+  var errBox = document.getElementById("fErr");
+  function fail(msg, id) { errBox.textContent = msg; errBox.hidden = false; if (id) document.getElementById(id).focus(); }
+
+  document.getElementById("detailsForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    errBox.hidden = true;
+    var name = val("fName"), phone = val("fPhone"), email = val("fEmail");
+    if (!name) return fail("Please enter your name", "fName");
+    if (phone.replace(/\D/g, "").length < 10) return fail("Please enter a valid phone number (10 digits)", "fPhone");
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Please check your email address", "fEmail");
+
+    // Event + referral go at the start of the Message column
+    var tags = [];
+    if (eventLabel) tags.push("[Event: " + eventLabel + "]");
+    if (REF) tags.push("[Referred by: " + REF + "]");
+    var message = (tags.join(" ") + " " + val("fMsg")).trim();
+
+    var body = new URLSearchParams();
+    body.set(F.name, name);
+    body.set(F.phone, phone);
+    body.set(F.company, val("fCompany"));
+    body.set(F.email, email);
+    if (val("fLooking")) body.set(F.looking, val("fLooking"));
+    body.set(F.message, message);
+
+    var btn = document.getElementById("fSubmit");
+    btn.disabled = true; btn.textContent = "Sending...";
+    // Google Forms doesn't allow reading the reply from another site (no-cors),
+    // so success = the request went out. A network failure shows the fallback.
+    fetch(FORM_POST, { method: "POST", mode: "no-cors", body: body })
+      .then(function () {
+        try { localStorage.setItem(ME_KEY, JSON.stringify({ name: name })); } catch (e2) {}
+        document.getElementById("detailsForm").hidden = true;
+        box.querySelector("h2").hidden = true;
+        box.querySelector("p").hidden = true;
+        document.getElementById("formNewTab").hidden = true;
+        document.getElementById("doneName").textContent = name.split(" ")[0];
+        document.getElementById("fDone").hidden = false;
+      })
+      .catch(function () {
+        btn.disabled = false; btn.textContent = "Send my details";
+        fail("Couldn't send - check your internet, or use the link below.");
+      });
+  });
 
   // The tap itself downloads the contact (normal link); we reveal the form on the same page.
   document.getElementById("exchangeBtn").addEventListener("click", function () { showShare(true); });
@@ -177,13 +292,22 @@
   // The details on this card are fixed - visitors can view, call, save and share, never edit.
   var CARD_LINK = "https://estatemakersin-cryoto.github.io/business-card/";
   var PASS_TEXT = "Sharing the digital card of Ramraje Bhosale - CEO, EstateMakers & RERA Academy, MahaRERA trainer. Save the contact here: ";
-  document.getElementById("passOn").addEventListener("click", function () {
+  // The shared link carries the sharer's name (if they've filled the form) so
+  // the next person's submission shows "Referred by: <sharer>".
+  function passOnLink() {
+    var me = myName();
+    return me ? CARD_LINK + "?ref=" + encodeURIComponent(me) : CARD_LINK;
+  }
+  function passOn() {
+    var link = passOnLink();
     if (navigator.share) {
-      navigator.share({ title: "Ramraje Bhosale", text: PASS_TEXT, url: CARD_LINK }).catch(function () {});
+      navigator.share({ title: "Ramraje Bhosale", text: PASS_TEXT, url: link }).catch(function () {});
     } else {
-      location.href = "https://wa.me/?text=" + encodeURIComponent(PASS_TEXT + CARD_LINK);
+      location.href = "https://wa.me/?text=" + encodeURIComponent(PASS_TEXT + link);
     }
-  });
+  }
+  document.getElementById("passOn").addEventListener("click", passOn);
+  document.getElementById("donePass").addEventListener("click", passOn);
 
   var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   var cardPrompt = null, installCard = document.getElementById("installCard");
